@@ -9,7 +9,7 @@
 `- senha: String`
 
 **Relacionamentos:** Superclasse de `Cliente`, `Promotor` e `Administrador`.
-
+-
 
 **`Cliente`** *(Herda de `Usuario`)*
 **Atributos:**
@@ -22,7 +22,7 @@
 `+ calcularIdade(): int`
 
 **Relacionamentos:** Realiza `1..*` pedidos de compra (`PedidoCompra`).
-
+-
 
 **`Promotor`** *(Herda de `Usuario`)*
 **Atributos:**
@@ -34,7 +34,7 @@
 `+ consultarVendas()`
 
 **Relacionamentos:** Cadastra `1..*` eventos (`Evento`).
-
+-
 
 **`Administrador`** *(Herda de `Usuario`)*
 **Atributos:**
