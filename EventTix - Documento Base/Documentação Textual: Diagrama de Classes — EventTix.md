@@ -10,7 +10,7 @@
 
 **Relacionamentos:** Superclasse de `Cliente`, `Promotor` e `Administrador`.
 
--
+--
 
 **`Cliente`** *(Herda de `Usuario`)*
 **Atributos:**
@@ -24,7 +24,7 @@
 
 **Relacionamentos:** Realiza `1..*` pedidos de compra (`PedidoCompra`).
 
--
+--
 
 **`Promotor`** *(Herda de `Usuario`)*
 **Atributos:**
@@ -37,7 +37,7 @@
 
 **Relacionamentos:** Cadastra `1..*` eventos (`Evento`).
 
--
+--
 
 **`Administrador`** *(Herda de `Usuario`)*
 **Atributos:**
@@ -65,6 +65,7 @@
 
 **Relacionamentos:** Possui `1..*` lotes de ingressos (`LoteIngresso`).
 
+--
 
 **`LoteIngresso`**
 **Atributos:**
@@ -79,6 +80,7 @@
 
 **Relacionamentos:** Referenciado por `0..*` itens de pedido (`ItemPedido`).
 
+--
 
 **`PedidoCompra`**
 **Atributos:**
@@ -98,6 +100,7 @@
 
 **Relacionamentos:** Contém `1..*` itens (`ItemPedido`) e possui `0..1` pagamento (`Pagamento`).
 
+--
 
 **`ItemPedido`**
 **Atributos:**
@@ -109,6 +112,7 @@
 
 **Relacionamentos:** Gera `1..*` ingressos (`Ingresso`) e referencia `1` lote (`LoteIngresso`).
 
+--
 
 **`Ingresso`**
 **Atributos:**
@@ -125,6 +129,7 @@
 `+ gerarQRCode(): String`
 `+ imprimirTotem()`
 
+--
 
 **`Pagamento`**
 **Atributos:**
@@ -145,6 +150,7 @@
 `APROVADO`
 `CANCELADO`
 
+--
 
 **`ModalidadePagamento`** *(Enum)*
 `PIX`
