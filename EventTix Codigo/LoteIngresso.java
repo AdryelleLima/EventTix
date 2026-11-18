@@ -24,7 +24,7 @@ public class LoteIngresso {
         return nome;
     }
 
-    
+   
     public void setNome(String nome) {
         this.nome = nome;
     }
@@ -37,7 +37,7 @@ public class LoteIngresso {
         this.precoBase = precoBase;
     }
 
-   
+    
     public int getQuantidadeDisponivel() {
         return quantidadeDisponivel;
     }
@@ -58,3 +58,4 @@ public class LoteIngresso {
         quantidadeDisponivel -= qtd;
     }
 }
+
