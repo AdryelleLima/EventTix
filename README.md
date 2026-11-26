@@ -118,11 +118,21 @@ Os testes ficam na pasta `EventTix Codigo/testes/`:
 - Não foi testada a integração com banco de dados, telas (JSP) nem o fluxo real de compra.
 - Os testes usam apenas Java puro. Não foi usado JUnit nem Maven, porque o repositório não os possui.
 - `TesteModalidadePagamentoDetalhado.java` foi conferido contra uma cópia do código do PR #13, mas só valerá de fato depois que o PR #13 estiver na `main`.
-- A execução foi feita em um ambiente de apoio (assistente de IA), não numa máquina do grupo. Resultado na máquina da equipe: _(preencher após rodar)_.
+- A execução foi feita no **Google Colab** (Java do ambiente do Colab), em 25/11/2026. Lá foi rodada uma **cópia dos mesmos testes** colada numa célula, com as mesmas verificações, mas com textos de mensagem simplificados (sem acentos e sem os comentários do cabeçalho). Os arquivos `.java` desta pasta não foram executados diretamente, e não houve execução na máquina de cada integrante do grupo.
 
 ### Resultado
 - `TesteEnums.java`: 10 verificações, 10 passaram.
-- `TesteModalidadePagamentoDetalhado.java`: 24 verificações, 24 passaram (com o código do PR #13).
+- `TesteModalidadePagamentoDetalhado.java`: 24 verificações, 24 passaram (com o código do PR #13). Executado no Google Colab.
+
+### Prints da execução (Google Colab)
+
+**Print 1 — TesteEnums.java: 10 verificações, 10 passaram**
+
+![Print 1 - TesteEnums no Google Colab](EventTix%20Codigo/testes/evidencia-1-teste-enums-colab.png)
+
+**Print 2 — TesteModalidadePagamentoDetalhado.java (com o enum do PR #13): 24 verificações, 24 passaram**
+
+![Print 2 - TesteModalidadePagamentoDetalhado no Google Colab](EventTix%20Codigo/testes/evidencia-2-teste-modalidade-detalhado-colab.png)
 
 ### Como rodar (dentro da pasta `EventTix Codigo`)
 
