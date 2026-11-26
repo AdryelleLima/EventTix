@@ -118,13 +118,20 @@ Os testes ficam na pasta `EventTix Codigo/testes/`:
 - Não foi testada a integração com banco de dados, telas (JSP) nem o fluxo real de compra.
 - Os testes usam apenas Java puro. Não foi usado JUnit nem Maven, porque o repositório não os possui.
 - `TesteModalidadePagamentoDetalhado.java` foi conferido contra uma cópia do código do PR #13, mas só valerá de fato depois que o PR #13 estiver na `main`.
-- A execução foi feita no **Google Colab** (Java do ambiente do Colab), em 25/11/2026. Lá foi rodada uma **cópia dos mesmos testes** colada numa célula, com as mesmas verificações, mas com textos de mensagem simplificados (sem acentos e sem os comentários do cabeçalho). Os arquivos `.java` desta pasta não foram executados diretamente, e não houve execução na máquina de cada integrante do grupo.
+- Foram feitas **duas verificações independentes** (veja "Resultado"). Nenhuma delas foi feita na máquina de cada integrante do grupo.
 
-### Resultado
-- `TesteEnums.java`: 10 verificações, 10 passaram.
-- `TesteModalidadePagamentoDetalhado.java`: 24 verificações, 24 passaram (com o código do PR #13). Executado no Google Colab.
+### Resultado — duas verificações independentes
 
-### Prints da execução (Google Colab)
+| | Verificação 1: ambiente do Claude (assistente de IA) | Verificação 2: Google Colab |
+|---|---|---|
+| Como foi feita | `javac` e `java` com os arquivos `.java` desta pasta (o teste detalhado contra uma cópia do enum do PR #13) | Cópia dos mesmos testes colada numa célula do Colab, com mensagens simplificadas (sem acentos e sem os comentários do cabeçalho) |
+| `TesteEnums.java` | 10 de 10 passaram | 10 de 10 passaram (Print 1) |
+| `TesteModalidadePagamentoDetalhado.java` (enum do PR #13) | 24 de 24 passaram | 24 de 24 passaram (Print 2) |
+| Evidência | Saída do terminal, sem print | Prints abaixo |
+
+A verificação 2 (Colab) é uma conferência independente da verificação 1: outro ambiente, outra execução, mesmos resultados.
+
+### Prints da verificação 2 (Google Colab)
 
 **Print 1 — TesteEnums.java: 10 verificações, 10 passaram**
 
