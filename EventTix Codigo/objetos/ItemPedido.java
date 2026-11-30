@@ -3,6 +3,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ItemPedido {
+    private Long id;
     private int quantidade;
     private BigDecimal subtotal;
     private LoteIngresso loteIngresso;
@@ -17,6 +18,13 @@ public class ItemPedido {
     }
 
     // Getters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
     public int getQuantidade() {
         return quantidade;
     }
