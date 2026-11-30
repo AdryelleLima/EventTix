@@ -50,6 +50,23 @@ public class PedidoCompra {
         }
     }
 
+    /**
+     * Construtor interno para reidratar pedidos vindos do banco sem executar
+     * novamente regras de criação (idade, status inicial e data atual).
+     */
+    public PedidoCompra(Cliente cliente, Evento evento, boolean restaurar) {
+        if (cliente == null || evento == null) {
+            throw new IllegalArgumentException("Cliente e evento são obrigatórios.");
+        }
+        this.cliente = cliente;
+        this.evento = evento;
+        this.status = StatusPedido.AGUARDANDO_PAGAMENTO;
+        this.dataCriacao = LocalDate.now();
+        this.subtotalItens = BigDecimal.ZERO;
+        this.taxaConveniencia = BigDecimal.ZERO;
+        this.valorTotal = BigDecimal.ZERO;
+    }
+
     // ===== Regras de negócio =====
 
     /** Seq. 1.1 + 1.2 — Req. 3 e 10: bloqueia a compra se o cliente não tem idade. */
@@ -159,7 +176,7 @@ public class PedidoCompra {
                 // "Informar dados dos participantes" ainda não tem método no diagrama.
                 // O id fica null até o banco gerar (por isso o QR fica "ING-null-...").
                 Ingresso ingresso = new Ingresso(null, cliente.getNomeCompleto(),
-                        cliente.getCpf(), cliente.getDateNascimento());
+                        cliente.getCpf(), cliente.getDataNascimento());
                 ingresso.gerarQRCode();
                 i.adicionarIngresso(ingresso);
             }
@@ -223,6 +240,35 @@ public class PedidoCompra {
     public Cliente getCliente() { return cliente; }
     public Evento getEvento() { return evento; }
     public Pagamento getPagamento() { return pagamento; }
+
+    public void setDataCriacao(LocalDate dataCriacao) {
+        this.dataCriacao = dataCriacao;
+    }
+
+    public void setStatus(StatusPedido status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status do pedido é obrigatório.");
+        }
+        this.status = status;
+    }
+
+    public void setTotais(BigDecimal subtotalItens, BigDecimal taxaConveniencia, BigDecimal valorTotal) {
+        this.subtotalItens = subtotalItens != null ? subtotalItens : BigDecimal.ZERO;
+        this.taxaConveniencia = taxaConveniencia != null ? taxaConveniencia : BigDecimal.ZERO;
+        this.valorTotal = valorTotal != null ? valorTotal : BigDecimal.ZERO;
+    }
+
+    public void setPagamento(Pagamento pagamento) {
+        this.pagamento = pagamento;
+    }
+
+    public void restaurarItem(ItemPedido item) {
+        if (item == null) {
+            throw new IllegalArgumentException("Item não pode ser nulo.");
+        }
+        itens.add(item);
+        calcularTotal();
+    }
 
     /** Lista somente-leitura: itens só entram por adicionarItem() (composição). */
     public List<ItemPedido> getItens() { return Collections.unmodifiableList(itens); }
