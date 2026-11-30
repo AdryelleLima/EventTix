@@ -18,6 +18,11 @@ public class Administrador extends Usuario {
         return login;
     }
 
+    @Override
+    public String getTipo() {
+        return "ADMINISTRADOR";
+    }
+
     /**
      * Gera o relatório financeiro filtrando pedidos APROVADOS do promotor informado
      * dentro do semestre (1 = Jan-Jun, 2 = Jul-Dez) do ano especificado.
