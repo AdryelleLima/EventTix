@@ -6,6 +6,7 @@ public class Cliente extends Usuario {
     private String cpf;
     private String telefone;
     private LocalDate dataNascimento;
+    private boolean eh_adulto;
 
     // Construtor recebendo os dados do Usuario + os dados específicos do Cliente
     public Cliente (Long id, String email, String senha, String nomeCompleto, String cpf, String telefone, LocalDate dataNascimento) {
@@ -30,11 +31,18 @@ public class Cliente extends Usuario {
     this.telefone = telefone;
     }
     
-    public LocalDate getDateNascimento() {
+    public LocalDate getDataNascimento() {
         return dataNascimento;
     } 
     public int calcularIdade() {
         // Lógica para calcular a idade com base na data de nascimento
         return Period.between(this.dataNascimento, LocalDate.now()).getYears();
+    }
+    public boolean eh_adulto(){
+        if(calcularIdade >= 18){
+            return eh_adulto = true;
+        }else{
+           return eh_adulto = false;
+        }
     }
 }

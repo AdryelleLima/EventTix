@@ -9,6 +9,7 @@ public class Evento {
     private String local;
     private int capacidadeMaxima;
     private int classificacaoEtaria;
+    private boolean autorizado = true;
 
     // Associação "possui" do diagrama: um Evento possui vários lotes de ingresso.
     private List<LoteIngresso> lotes = new ArrayList<>();
@@ -100,5 +101,11 @@ public class Evento {
     // Ex.: classificação 18 -> só entra quem tem 18 anos ou mais.
     public boolean permitidaIdade(int idade) {
         return idade >= classificacaoEtaria;
+    }
+    // validação dupla para checagem de idade
+    public boolean autorizado(boolean eh_adulto){
+        if(eh_adulto == false && permitidaIdade == true){
+            return autorizado = false;
+        }
     }
 }

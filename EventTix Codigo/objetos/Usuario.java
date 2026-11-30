@@ -2,12 +2,15 @@ public abstract class Usuario {
     private Long id;
     private String email;
     private String senha;
+
+    protected Usuario(){  }
     
     public Usuario(Long id, String email, String senha) {
         this.id = id;
         this.email = email;
         this.senha = senha;
     }
+    public abstract String getTipo();
 
     // Getters e Setters
     public Long getId() {

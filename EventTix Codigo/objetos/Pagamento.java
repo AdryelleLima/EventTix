@@ -57,6 +57,23 @@ public class Pagamento {
     public BigDecimal getValorTotalCobrado() { return valorTotalCobrado; }
     public ModalidadePagamento getModalidade() { return modalidade; }
     public String getStatusTransacao() { return statusTransacao; }
+    
+    public void setStatusTransacao(String statusTransacao) {
+        if (statusTransacao == null || statusTransacao.isBlank()) {
+            throw new IllegalArgumentException("Status da transação é obrigatório.");
+        }
+        if (!PENDENTE.equals(statusTransacao)
+                && !APROVADO.equals(statusTransacao)
+                && !RECUSADO.equals(statusTransacao)) {
+            throw new IllegalArgumentException("Status de transação inválido: " + statusTransacao);
+        }
+        this.statusTransacao = statusTransacao;
+    }
+
+    @Override
+    public String toString() {
+        return "Pagamento{" + modalidade + ", R$ " + valorTotalCobrado + ", " + statusTransacao + "}";
+    }
 
     @Override
     public String toString() {
