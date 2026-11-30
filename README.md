@@ -84,3 +84,64 @@ Modelagem temporal do fluxo principal de checkout de ingressos:
 ## 🎓 Impacto Acadêmico
 
 Este projeto integra o aprendizado interdisciplinar do **2º Semestre do curso de ADS da Faculdade SENAC Blumenau**, servindo como avaliação principal para a consolidação de competências em modelagem de software e orientação a objetos.
+
+
+---
+
+## 🧪 Testes — Bloco 1.1 (Enums do Diagrama de Classes)
+
+**Autora dos testes:** Bruna B. Marcelino
+
+### O que foi feito
+O diagrama de classes tem duas caixas em cinza: `StatusPedido` e `ModalidadePagamento`. São listas fechadas de opções (como um menu com itens fixos). Criei programas de teste que conferem, automaticamente, se essas listas estão exatamente como o diagrama manda e se o sistema recusa qualquer opção que não existe.
+
+Os testes ficam na pasta `EventTix Codigo/testes/`:
+
+| Arquivo | O que confere |
+|---|---|
+| `TesteEnums.java` | As opções de cada lista, a ordem e o comportamento com valores errados |
+| `TesteModalidadePagamentoDetalhado.java` | Os campos extras do `ModalidadePagamento` (texto da tela e código do banco) e as conversões. **Só funciona depois que o PR #13 for mesclado.** |
+
+### O que foi validado ✅
+- **StatusPedido:** tem exatamente 3 opções, nesta ordem: AGUARDANDO_PAGAMENTO, APROVADO, CANCELADO.
+- **ModalidadePagamento:** tem exatamente 2 opções, nesta ordem: PIX e CREDITO.
+- **Valores errados:** o sistema recusa opções que não existem (ex.: "PENDENTE", "BOLETO") e diferencia maiúsculas de minúsculas ("aprovado" é recusado, "APROVADO" é aceito).
+- **Campos extras (versão do PR #13):**
+  - PIX aparece como "Pix" na tela e é gravado como "pix" no banco;
+  - CREDITO aparece como "Cartão de crédito" e é gravado como "cartao_credito";
+  - o sistema converte do banco para a lista e do texto digitado para a lista, aceitando variações como "pix", "PIX", "  Pix  " e "cartão de crédito";
+  - recusa texto vazio, só espaços, nulo e opções inexistentes;
+  - ida e volta: converter para o código do banco e voltar sempre devolve a mesma opção.
+
+### O que NÃO foi validado ⚠️
+- Só foram testadas as duas listas (enums). As demais classes (Cliente, Evento, PedidoCompra, Ingresso etc.) **não** foram testadas neste bloco.
+- Não foi testada a integração com banco de dados, telas (JSP) nem o fluxo real de compra.
+- Os testes usam apenas Java puro. Não foi usado JUnit nem Maven, porque o repositório não os possui.
+- `TesteModalidadePagamentoDetalhado.java` foi conferido contra uma cópia do código do PR #13, mas só valerá de fato depois que o PR #13 estiver na `main`.
+- Foram feitas **duas verificações independentes** (veja "Resultado"). Nenhuma delas foi feita na máquina de cada integrante do grupo.
+
+### Resultado — duas verificações independentes
+
+| | Verificação 1: ambiente do Claude (assistente de IA) | Verificação 2: Google Colab |
+|---|---|---|
+| Como foi feita | `javac` e `java` com os arquivos `.java` desta pasta (o teste detalhado contra uma cópia do enum do PR #13) | Cópia dos mesmos testes colada numa célula do Colab, com mensagens simplificadas (sem acentos e sem os comentários do cabeçalho) |
+| `TesteEnums.java` | 10 de 10 passaram | 10 de 10 passaram (Print 1) |
+| `TesteModalidadePagamentoDetalhado.java` (enum do PR #13) | 24 de 24 passaram | 24 de 24 passaram (Print 2) |
+| Evidência | Saída do terminal, sem print | Prints abaixo |
+
+A verificação 2 (Colab) é uma conferência independente da verificação 1: outro ambiente, outra execução, mesmos resultados.
+
+### Prints da verificação 2 (Google Colab)
+
+**Print 1 — TesteEnums.java: 10 verificações, 10 passaram**
+
+![Print 1 - TesteEnums no Google Colab](EventTix%20Codigo/testes/evidencia-1-teste-enums-colab.png)
+
+**Print 2 — TesteModalidadePagamentoDetalhado.java (com o enum do PR #13): 24 verificações, 24 passaram**
+
+![Print 2 - TesteModalidadePagamentoDetalhado no Google Colab](EventTix%20Codigo/testes/evidencia-2-teste-modalidade-detalhado-colab.png)
+
+### Como rodar (dentro da pasta `EventTix Codigo`)
+
+    javac objetos/StatusPedido.java objetos/ModalidadePagamento.java testes/TesteEnums.java -d out
+    java -cp out TesteEnums
