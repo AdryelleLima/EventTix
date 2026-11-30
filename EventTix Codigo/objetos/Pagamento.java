@@ -75,8 +75,4 @@ public class Pagamento {
         return "Pagamento{" + modalidade + ", R$ " + valorTotalCobrado + ", " + statusTransacao + "}";
     }
 
-    @Override
-    public String toString() {
-        return "Pagamento{" + modalidade + ", R$ " + valorTotalCobrado + ", " + statusTransacao + "}";
-    }
 }
