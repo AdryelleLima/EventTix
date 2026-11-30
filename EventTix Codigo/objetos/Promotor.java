@@ -29,6 +29,11 @@ public class Promotor extends Usuario {
         return cnpj;
     }
 
+    @Override
+    public String getTipo() {
+        return "PROMOTOR";
+    }
+
     public List<Evento> getEventosCadastrados() {
         return Collections.unmodifiableList(eventosCadastrados);
     }
