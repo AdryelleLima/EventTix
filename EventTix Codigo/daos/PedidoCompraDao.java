@@ -13,6 +13,9 @@ public class PedidoCompraDao {
 
     private final ClienteDao clienteDao = new ClienteDao();
     private final EventoDao eventoDao = new EventoDao();
+    private final LoteIngressoDao loteIngressoDao = new LoteIngressoDao();
+    private final IngressoDao ingressoDao = new IngressoDao();
+    private final PagamentoDao pagamentoDao = new PagamentoDao();
 
     public void inserir(PedidoCompra pedido) {
         if (pedido == null) {
@@ -191,20 +194,43 @@ public class PedidoCompraDao {
                     Cliente cliente = clienteDao.buscarPorId(clienteId);
                     Evento evento = eventoDao.buscarPorId(eventoId);
 
-                    // Requer construtor/métodos de restauração em PedidoCompra se quiser reidratar sem revalidar idade/status
-                    PedidoCompra pedido = new PedidoCompra(cliente, evento);
+                    if (cliente == null || evento == null) {
+                        throw new SQLException("Pedido possui cliente ou evento inexistente.");
+                    }
+
+                    PedidoCompra pedido = new PedidoCompra(cliente, evento, true);
                     pedido.setId(pedidoId);
+                    pedido.setDataCriacao(dataCriacao);
+                    pedido.setStatus(status);
+                    pedido.setTotais(subtotalItens, taxaConveniencia, valorTotal);
+                    pedido.setPagamento(pagamentoDao.buscarPorPedido(pedidoId));
 
                     try (PreparedStatement stmItens = conn.prepareStatement(sqlItens)) {
                         stmItens.setLong(1, pedidoId);
                         try (ResultSet rsItens = stmItens.executeQuery()) {
                             while (rsItens.next()) {
-                                // Carregue o LoteIngresso via LoteIngressoDao.buscarPorId(rsItens.getLong("lote_ingresso_id"))
-                                // e adicione ao pedido conforme o construtor da sua classe ItemPedido.
+                                Long itemId = rsItens.getLong("id");
+                                Long loteId = rsItens.getLong("lote_ingresso_id");
+                                int quantidade = rsItens.getInt("quantidade");
+                                LoteIngresso lote = loteIngressoDao.buscarPorId(loteId);
+                                if (lote == null) {
+                                    throw new SQLException("Item do pedido referencia lote inexistente.");
+                                }
+                                if (!evento.getLotes().contains(lote)) {
+                                    evento.adicionarLote(lote);
+                                }
+
+                                ItemPedido item = new ItemPedido(lote, quantidade);
+                                item.setId(itemId);
+                                for (Ingresso ingresso : ingressoDao.listarPorItemPedido(itemId)) {
+                                    item.adicionarIngresso(ingresso);
+                                }
+                                pedido.restaurarItem(item);
                             }
                         }
                     }
 
+                    pedido.setTotais(subtotalItens, taxaConveniencia, valorTotal);
                     return pedido;
                 }
             }
