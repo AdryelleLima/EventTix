@@ -30,7 +30,7 @@ public class Cliente extends Usuario {
     this.telefone = telefone;
     }
     
-    public LocalDate getDateNascimento() {
+    public LocalDate getDataNascimento() {
         return dataNascimento;
     } 
     public int calcularIdade() {
