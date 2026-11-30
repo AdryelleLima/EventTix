@@ -35,6 +35,10 @@ public class Evento {
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public String getTitulo() {
         return titulo;
     }
@@ -103,9 +107,8 @@ public class Evento {
         return idade >= classificacaoEtaria;
     }
     // validação dupla para checagem de idade
-    public boolean autorizado(boolean eh_adulto){
-        if(eh_adulto == false && permitidaIdade == true){
-            return autorizado = false;
-        }
+    public boolean autorizado(boolean ehAdulto) {
+        autorizado = ehAdulto || classificacaoEtaria < 18;
+        return autorizado;
     }
 }
