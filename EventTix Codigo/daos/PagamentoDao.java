@@ -1,3 +1,8 @@
+package daos;
+
+import db.ConexaoMySQL;
+import objetos.ModalidadePagamento;
+import objetos.Pagamento;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;

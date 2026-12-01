@@ -1,3 +1,8 @@
+package daos;
+
+import db.ConexaoMySQL;
+import objetos.Administrador;
+import objetos.TipoUsuario;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

@@ -1,6 +1,12 @@
-import java.net.ConnectException;
+package daos;
+
+import db.ConexaoMySQL;
+import objetos.TipoUsuario;
+import objetos.Usuario;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 
 public class UsuarioDao{

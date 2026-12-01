@@ -1,3 +1,7 @@
+package daos;
+
+import db.ConexaoMySQL;
+import objetos.Ingresso;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -115,6 +119,34 @@ public class IngressoDao {
             return ingressos;
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao listar ingressos do lote: " + e.getMessage(), e);
+        } finally {
+            conexao.desconectar();
+        }
+    }
+
+    public List<Ingresso> listarPorItemPedido(Long itemPedidoId) {
+        if (itemPedidoId == null) {
+            throw new IllegalArgumentException("O ID do item do pedido não pode ser nulo.");
+        }
+
+        String sql = "SELECT id, qr_code, impresso, utilizado, nome_participante, cpf_participante, data_nasc_participante " +
+                     "FROM ingressos WHERE item_pedido_id = ? ORDER BY id";
+        List<Ingresso> ingressos = new ArrayList<>();
+        ConexaoMySQL conexao = new ConexaoMySQL();
+
+        try {
+            Connection conn = conexao.getConnection();
+            try (PreparedStatement stm = conn.prepareStatement(sql)) {
+                stm.setLong(1, itemPedidoId);
+                try (ResultSet rs = stm.executeQuery()) {
+                    while (rs.next()) {
+                        ingressos.add(mapearIngresso(rs));
+                    }
+                }
+            }
+            return ingressos;
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao listar ingressos do item do pedido: " + e.getMessage(), e);
         } finally {
             conexao.desconectar();
         }

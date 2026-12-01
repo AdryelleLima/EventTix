@@ -1,5 +1,11 @@
+package daos;
+
+import db.ConexaoMySQL;
+import objetos.Promotor;
+import objetos.TipoUsuario;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class PromotorDao {
@@ -86,6 +92,50 @@ public class PromotorDao {
             }
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao buscar promotor por ID: " + e.getMessage(), e);
+        } finally {
+            conexao.desconectar();
+        }
+    }
+
+    /** Caso de uso "Manter cadastro de promotor": atualiza e-mail, senha, razao social e CNPJ. */
+    public void atualizar(Promotor promotor) {
+        if (promotor == null || promotor.getId() == null) {
+            throw new IllegalArgumentException("Promotor e seu ID são obrigatórios para atualizar.");
+        }
+        String sqlUsuario = "UPDATE usuarios SET email = ?, senha = ? WHERE id = ?";
+        String sqlPromotor = "UPDATE promotores SET razao_social = ?, cnpj = ? WHERE id = ?";
+        ConexaoMySQL conexao = new ConexaoMySQL();
+        try {
+            Connection conn = conexao.getConnection();
+            conn.setAutoCommit(false);
+            try (PreparedStatement stmUsuario = conn.prepareStatement(sqlUsuario);
+                 PreparedStatement stmPromotor = conn.prepareStatement(sqlPromotor)) {
+                stmUsuario.setString(1, promotor.getEmail());
+                stmUsuario.setString(2, promotor.getSenha());
+                stmUsuario.setLong(3, promotor.getId());
+                stmUsuario.executeUpdate();
+
+                stmPromotor.setString(1, promotor.getRazaoSocial());
+                stmPromotor.setString(2, promotor.getCnpj());
+                stmPromotor.setLong(3, promotor.getId());
+                stmPromotor.executeUpdate();
+                conn.commit();
+            } catch (SQLException | RuntimeException e) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackEx) {
+                    e.addSuppressed(rollbackEx);
+                }
+                throw new RuntimeException("Erro ao atualizar promotor (transação revertida): " + e.getMessage(), e);
+            } finally {
+                try {
+                    conn.setAutoCommit(true);
+                } catch (SQLException autoCommitEx) {
+                    System.err.println("Erro ao restaurar autoCommit: " + autoCommitEx.getMessage());
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro de conexão ao atualizar promotor: " + e.getMessage(), e);
         } finally {
             conexao.desconectar();
         }

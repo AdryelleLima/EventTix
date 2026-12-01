@@ -1,3 +1,5 @@
+package db;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -34,10 +36,12 @@ public class ConexaoMySQL {
         } catch (ClassNotFoundException e) {
             throw new SQLException("Driver JDBC do MySQL nao encontrado no classpath: " + DRIVER, e);
         }
-        conn = DriverManager.getConnection(
-                valor("EVENTTIX_DB_URL", URL_PADRAO),
-                valor("EVENTTIX_DB_USER", USUARIO_PADRAO),
-                valor("EVENTTIX_DB_PASSWORD", SENHA_PADRAO));
+        String url = valor("EVENTTIX_DB_URL", URL_PADRAO);
+        String usuario = valor("EVENTTIX_DB_USER", USUARIO_PADRAO);
+        String senha = valor("EVENTTIX_DB_PASSWORD", SENHA_PADRAO);
+        // Cria banco e tabelas se ainda nao existirem (uma vez por execucao).
+        InicializadorBanco.inicializar(url, usuario, senha);
+        conn = DriverManager.getConnection(url, usuario, senha);
         stm = conn.createStatement();
         return conn;
     }

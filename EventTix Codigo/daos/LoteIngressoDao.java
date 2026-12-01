@@ -1,3 +1,7 @@
+package daos;
+
+import db.ConexaoMySQL;
+import objetos.LoteIngresso;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -134,6 +138,50 @@ public class LoteIngressoDao {
             }
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao atualizar quantidade disponível do lote: " + e.getMessage(), e);
+        } finally {
+            conexao.desconectar();
+        }
+    }
+
+    /**
+     * Baixa o estoque direto no banco, de forma atomica: so desconta se ainda houver
+     * quantidade suficiente. Evita overbooking quando duas compras acontecem juntas.
+     *
+     * @return true se baixou; false se o estoque ja nao era suficiente
+     */
+    public boolean baixarEstoque(Long loteId, int quantidade) {
+        if (loteId == null || quantidade <= 0) {
+            throw new IllegalArgumentException("Lote e quantidade maior que zero são obrigatórios.");
+        }
+        String sql = "UPDATE lotes_ingresso SET quantidade_disponivel = quantidade_disponivel - ? "
+                + "WHERE id = ? AND quantidade_disponivel >= ?";
+        ConexaoMySQL conexao = new ConexaoMySQL();
+        try {
+            try (PreparedStatement stm = conexao.getConnection().prepareStatement(sql)) {
+                stm.setInt(1, quantidade);
+                stm.setLong(2, loteId);
+                stm.setInt(3, quantidade);
+                return stm.executeUpdate() == 1;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao baixar estoque do lote: " + e.getMessage(), e);
+        } finally {
+            conexao.desconectar();
+        }
+    }
+
+    /** Devolve ao lote uma quantidade baixada por engano (usado ao desfazer uma compra que falhou). */
+    public void reporEstoque(Long loteId, int quantidade) {
+        String sql = "UPDATE lotes_ingresso SET quantidade_disponivel = quantidade_disponivel + ? WHERE id = ?";
+        ConexaoMySQL conexao = new ConexaoMySQL();
+        try {
+            try (PreparedStatement stm = conexao.getConnection().prepareStatement(sql)) {
+                stm.setInt(1, quantidade);
+                stm.setLong(2, loteId);
+                stm.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao repor estoque do lote: " + e.getMessage(), e);
         } finally {
             conexao.desconectar();
         }

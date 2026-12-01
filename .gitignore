@@ -1,2 +1,12 @@
 bin/
+out/
 *.class
+.env
+
+# Docker (so para uso local de quem nao tem MySQL instalado)
+docker-compose.yml
+docker-compose.yaml
+compose.yml
+compose.yaml
+Dockerfile
+.dockerignore

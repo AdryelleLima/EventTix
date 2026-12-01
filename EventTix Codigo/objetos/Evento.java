@@ -1,11 +1,14 @@
+package objetos;
+
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Evento {
     private Long id;
     private String titulo;
-    private LocalDate dataHora;
+    private LocalDateTime dataHora;
     private String local;
     private int capacidadeMaxima;
     private int classificacaoEtaria;
@@ -20,7 +23,7 @@ public class Evento {
     private Promotor promotor;
 
     // Construtor feito para receber os dados do evento.
-    public Evento(Long id, String titulo, LocalDate dataHora, String local, int capacidadeMaxima, int classificacaoEtaria) {
+    public Evento(Long id, String titulo, LocalDateTime dataHora, String local, int capacidadeMaxima, int classificacaoEtaria) {
         this.id = id;
         this.titulo = titulo;
         this.dataHora = dataHora;
@@ -29,10 +32,19 @@ public class Evento {
         this.classificacaoEtaria = classificacaoEtaria;
     }
 
+    // Compatibilidade: quem só tem a data (sem horário) cria o evento às 00:00.
+    public Evento(Long id, String titulo, LocalDate data, String local, int capacidadeMaxima, int classificacaoEtaria) {
+        this(id, titulo, data != null ? data.atStartOfDay() : null, local, capacidadeMaxima, classificacaoEtaria);
+    }
+
     // Getters e Setters
 
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getTitulo() {
@@ -43,12 +55,11 @@ public class Evento {
         this.titulo = titulo;
     }
 
-    public LocalDate getDataHora() {
+    public LocalDateTime getDataHora() {
         return dataHora;
     }
 
-    // Corrigido: o parâmetro agora é LocalDate dataHora (antes era String titulo)
-    public void setDataHora(LocalDate dataHora) {
+    public void setDataHora(LocalDateTime dataHora) {
         this.dataHora = dataHora;
     }
 
@@ -103,9 +114,8 @@ public class Evento {
         return idade >= classificacaoEtaria;
     }
     // validação dupla para checagem de idade
-    public boolean autorizado(boolean eh_adulto){
-        if(eh_adulto == false && permitidaIdade == true){
-            return autorizado = false;
-        }
+    public boolean autorizado(boolean ehAdulto) {
+        autorizado = ehAdulto || classificacaoEtaria < 18;
+        return autorizado;
     }
 }

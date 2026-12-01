@@ -1,3 +1,5 @@
+package objetos;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,6 +29,25 @@ public class Promotor extends Usuario {
 
     public String getCnpj() {
         return cnpj;
+    }
+
+    public void setRazaoSocial(String razaoSocial) {
+        if (razaoSocial == null || razaoSocial.isBlank()) {
+            throw new IllegalArgumentException("Razão social é obrigatória.");
+        }
+        this.razaoSocial = razaoSocial;
+    }
+
+    public void setCnpj(String cnpj) {
+        if (cnpj == null || cnpj.isBlank()) {
+            throw new IllegalArgumentException("CNPJ é obrigatório.");
+        }
+        this.cnpj = cnpj;
+    }
+
+    @Override
+    public String getTipo() {
+        return "PROMOTOR";
     }
 
     public List<Evento> getEventosCadastrados() {

@@ -1,3 +1,5 @@
+package objetos;
+
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.UUID;
@@ -48,6 +50,22 @@ public class Ingresso {
 
     public LocalDate getDataNascParticipante() {
         return dataNascParticipante;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setQrCode(String qrCode) {
+        this.qrCode = qrCode;
+    }
+
+    public void setImpresso(boolean impresso) {
+        this.impresso = impresso;
+    }
+
+    public void setUtilizado(boolean utilizado) {
+        this.utilizado = utilizado;
     }
 
     // Métodos comportamentais exigidos pelo diagrama
