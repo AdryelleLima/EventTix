@@ -1,3 +1,5 @@
+package objetos;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -16,6 +18,11 @@ public class Administrador extends Usuario {
 
     public String getLogin() {
         return login;
+    }
+
+    @Override
+    public String getTipo() {
+        return "ADMINISTRADOR";
     }
 
     /**

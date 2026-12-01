@@ -1,12 +1,21 @@
+package daos;
+
+import db.ConexaoMySQL;
+import objetos.Evento;
+import objetos.Promotor;
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class EventoDao {
+
+    private final PromotorDao promotorDao = new PromotorDao();
 
     public void inserir(Evento evento) {
         if (evento == null) {
@@ -23,7 +32,7 @@ public class EventoDao {
 
             try (PreparedStatement stm = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                 stm.setString(1, evento.getTitulo());
-                stm.setDate(2, evento.getDataHora() != null ? Date.valueOf(evento.getDataHora()) : null);
+                stm.setObject(2, evento.getDataHora()); // LocalDateTime direto: sem conversao de fuso horario
                 stm.setString(3, evento.getLocal());
                 stm.setInt(4, evento.getCapacidadeMaxima());
                 stm.setInt(5, evento.getClassificacaoEtaria());
@@ -140,8 +149,7 @@ public class EventoDao {
     private Evento mapearEvento(ResultSet rs) throws SQLException {
         Long id = rs.getLong("id");
         String titulo = rs.getString("titulo");
-        Date dataSql = rs.getDate("data_hora");
-        LocalDate dataHora = dataSql != null ? dataSql.toLocalDate() : null;
+        LocalDateTime dataHora = rs.getObject("data_hora", LocalDateTime.class);
         String local = rs.getString("local");
         int capacidadeMaxima = rs.getInt("capacidade_maxima");
         int classificacaoEtaria = rs.getInt("classificacao_etaria");

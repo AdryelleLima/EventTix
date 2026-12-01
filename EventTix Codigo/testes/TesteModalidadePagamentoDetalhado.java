@@ -1,3 +1,6 @@
+package testes;
+
+import objetos.ModalidadePagamento;
 // ============================================================
 // EventTix — Bloco 1.1 — Testes do ModalidadePagamento COM atributos
 // Autora do teste: Bruna B. Marcelino

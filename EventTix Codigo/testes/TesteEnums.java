@@ -1,3 +1,7 @@
+package testes;
+
+import objetos.ModalidadePagamento;
+import objetos.StatusPedido;
 // ============================================================
 // EventTix — Bloco 1.1 — Testes dos enums em cinza do Diagrama de Classes
 // Autora do teste: Bruna B. Marcelino

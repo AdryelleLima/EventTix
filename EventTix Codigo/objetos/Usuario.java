@@ -1,3 +1,5 @@
+package objetos;
+
 public abstract class Usuario {
     private Long id;
     private String email;

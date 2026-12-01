@@ -1,3 +1,5 @@
+package objetos;
+
 import java.math.BigDecimal;
 
 // ============================================================
@@ -19,6 +21,7 @@ public class Pagamento {
     private BigDecimal valorTotalCobrado;
     private ModalidadePagamento modalidade;
     private String statusTransacao;
+    private String motivoRecusa; // so em memoria: explica a recusa na tela (nao vai para o banco)
 
     // ===== Construtor =====
     public Pagamento(BigDecimal valorTotalCobrado, ModalidadePagamento modalidade) {
@@ -46,6 +49,27 @@ public class Pagamento {
         return valido;
     }
 
+    /**
+     * Seq. 4.2 com dados do cartao: alem do valor e da modalidade, valida o cartao quando a
+     * modalidade e CREDITO. Pix nao exige dados. Se recusar, guarda o motivo em getMotivoRecusa().
+     */
+    public boolean processarPagamento(DadosCartao cartao) {
+        if (!PENDENTE.equals(statusTransacao)) {
+            throw new IllegalStateException("Pagamento já processado: " + statusTransacao);
+        }
+        String motivo = null;
+        if (valorTotalCobrado == null || valorTotalCobrado.compareTo(BigDecimal.ZERO) <= 0) {
+            motivo = "valor inválido";
+        } else if (modalidade == null) {
+            motivo = "forma de pagamento não informada";
+        } else if (modalidade == ModalidadePagamento.CREDITO) {
+            motivo = cartao == null ? "dados do cartão não informados" : cartao.validar();
+        }
+        motivoRecusa = motivo;
+        statusTransacao = motivo == null ? APROVADO : RECUSADO;
+        return motivo == null;
+    }
+
     public boolean isAprovado() {
         return APROVADO.equals(statusTransacao);
     }
@@ -57,6 +81,8 @@ public class Pagamento {
     public BigDecimal getValorTotalCobrado() { return valorTotalCobrado; }
     public ModalidadePagamento getModalidade() { return modalidade; }
     public String getStatusTransacao() { return statusTransacao; }
+    /** Motivo da ultima recusa (null se aprovado ou se veio do banco). */
+    public String getMotivoRecusa() { return motivoRecusa; }
     
     public void setStatusTransacao(String statusTransacao) {
         if (statusTransacao == null || statusTransacao.isBlank()) {
@@ -75,8 +101,4 @@ public class Pagamento {
         return "Pagamento{" + modalidade + ", R$ " + valorTotalCobrado + ", " + statusTransacao + "}";
     }
 
-    @Override
-    public String toString() {
-        return "Pagamento{" + modalidade + ", R$ " + valorTotalCobrado + ", " + statusTransacao + "}";
-    }
 }

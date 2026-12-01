@@ -73,6 +73,10 @@ Modelagem temporal do fluxo principal de checkout de ingressos:
 
 ## 🛠️ Tecnologias e Conceitos Aplicados
 
+- **Linguagem:** Java, **sem framework** (sem Spring, sem Maven/Gradle)
+- **Banco de dados:** MySQL via **JDBC** (`mysql-connector-j`)
+- **Telas:** JSP + HTML/CSS/JS puros, servidas por um **Tomcat 10.1 embutido** (jars em `EventTix Codigo/recursos/tomcat`)
+- **QR Code:** biblioteca `zxing-core` e **e-mail:** Jakarta Mail (SMTP), ambos como jars em `EventTix Codigo/recursos/libs`
 - **Linguagem de Modelagem:** UML (Astah / StarUML / Draw.io)
 - **Conceitos de Engenharia de Software:** 
   * Programação Orientada a Objetos (POO - Herança, Encapsulamento, Polimorfismo, Abstração)
@@ -85,6 +89,87 @@ Modelagem temporal do fluxo principal de checkout de ingressos:
 
 Este projeto integra o aprendizado interdisciplinar do **2º Semestre do curso de ADS da Faculdade SENAC Blumenau**, servindo como avaliação principal para a consolidação de competências em modelagem de software e orientação a objetos.
 
+
+---
+
+## ▶️ Como rodar o projeto
+
+**Pré-requisitos:** Java **JDK 11 ou superior** (precisa do `javac`, não só do JRE; o sistema foi testado rodando com o JDK 21) e um **MySQL** rodando em `localhost:3306`, com usuário `root` e senha `root`. O banco e as tabelas são criados automaticamente.
+
+Na raiz do projeto:
+
+| Sistema | Comando |
+|---|---|
+| Linux / macOS | `./iniciar.sh` |
+| Windows | duplo clique em `iniciar.bat` (ou `iniciar.bat` no terminal) |
+
+O script compila tudo para a pasta `out/` e sobe o servidor. Abra **http://localhost:8080**. Para parar, `Ctrl+C`. Alterou um `.java`? Pare e rode de novo. Alterações em JSP e CSS aparecem ao recarregar a página.
+
+### Banco de dados (sem Flyway, sem framework)
+
+- Na primeira conexão de cada execução, o `InicializadorBanco` lê `EventTix Codigo/db/DataBase Eventix.sql` e aplica no MySQL (cria o banco `eventtix`, as tabelas e o administrador padrão).
+- O script é **idempotente** (`CREATE TABLE IF NOT EXISTS`, `INSERT IGNORE`): pode rodar sempre, sem apagar dados. Mudanças em tabelas que já existem entram como `ALTER TABLE` no fim do script.
+- Se o seu MySQL tiver outro usuário, senha ou porta, defina as variáveis de ambiente `EVENTTIX_DB_URL`, `EVENTTIX_DB_USER` e `EVENTTIX_DB_PASSWORD`. A porta do site pode ser trocada com `EVENTTIX_PORT`.
+- Para recomeçar do zero: `DROP DATABASE eventtix;` no MySQL e suba o projeto de novo.
+
+### E-mail real com os QR Codes (opcional)
+
+Quando o pagamento é aprovado, o sistema envia os QR Codes para o **e-mail do comprador** (um cartão por ingresso, com o QR como imagem dentro do e-mail). O envio é feito em segundo plano: se falhar, a compra continua aprovada, a tela do pedido mostra o erro e há o botão **Reenviar**.
+
+Para ativar com uma conta **Gmail**:
+
+1. Na conta, ative a verificação em 2 etapas e crie uma **senha de app** em https://myaccount.google.com/apppasswords.
+2. Na raiz do projeto, copie `.env.exemplo` para `.env` e preencha `EVENTTIX_SMTP_USER` (seu Gmail) e `EVENTTIX_SMTP_PASSWORD` (a senha de app, não a senha normal da conta).
+3. Suba o projeto de novo (`./iniciar.sh` ou `iniciar.bat`). O arquivo `.env` está no `.gitignore` e **não deve ser commitado**.
+
+Para outro servidor SMTP, use também `EVENTTIX_SMTP_HOST`, `EVENTTIX_SMTP_PORT`, `EVENTTIX_SMTP_STARTTLS` e `EVENTTIX_SMTP_FROM` (opcionais, veja o `.env.exemplo`). As mesmas variáveis também funcionam como variáveis de ambiente do sistema, e **têm prioridade sobre o `.env`**.
+
+**Sem configuração, o envio fica simulado** (só uma mensagem no console) e o resto do sistema funciona igual. O computador precisa de internet e da porta 587 liberada para o Gmail.
+
+### Acessos para teste
+
+| Perfil | Como entrar |
+|---|---|
+| **Administrador** | `admin@eventtix.com` / `admin123` (criado pelo script; o diagrama não prevê cadastro de administrador) |
+| **Promotor** | tela **Cadastrar-se** → aba "Sou promotor" |
+| **Cliente** | tela **Cadastrar-se** → aba "Sou cliente" |
+| **Cartão de teste** | `4111 1111 1111 1111`, validade futura (ex.: `12/30`), CVV com 3 dígitos. Número inválido, cartão vencido ou CVV errado geram **pagamento recusado** |
+
+## 🖥️ Telas por perfil
+
+| Perfil | Caso de uso (diagrama) | Tela |
+|---|---|---|
+| Todos | Autenticar-se | `login.jsp`, `logout.jsp` |
+| Cliente | Cadastrar-se | `cadastro.jsp` |
+| Cliente | Criar pedido, validar idade, verificar disponibilidade | `index.jsp` → `evento.jsp` |
+| Cliente | Informar dados dos participantes (valida idade de cada um) | `participantes.jsp` |
+| Cliente | Calcular subtotal e taxa (+10%), realizar pagamento (Pix ou crédito), cancelar pedido | `checkout.jsp`, `pagar.jsp`, `cancelar-compra.jsp` |
+| Cliente | Emitir ingressos com QR Code, enviar QR Codes por e-mail, imprimir no totem | `pedido.jsp`, `reenviar-email.jsp`, `imprimir.jsp`, `meus-pedidos.jsp` |
+| Promotor | Cadastrar evento + configurar lotes | `evento-novo.jsp`, `promotor.jsp` |
+| Promotor | Consultar vendas | `vendas.jsp` |
+| Promotor | Manter cadastro de promotor | `meu-cadastro.jsp` |
+| Administrador | Gerar relatório financeiro (por promotor e semestre) | `relatorio.jsp` |
+
+**Fluxo de compra (diagrama de sequência):** evento → participantes → pagamento → pedido. Pagamento aprovado baixa o estoque e emite os ingressos; **recusado** deixa o pedido `CANCELADO`, sem cobrança, sem baixa de estoque e sem ingressos (por isso não há estorno), e permite tentar de novo.
+
+**Observações de implementação**
+- **Overbooking:** a baixa de estoque é feita no banco com `UPDATE ... WHERE quantidade_disponivel >= ?` (atômica), então duas compras simultâneas do último ingresso não vendem os dois.
+- **QR Code:** é um código de texto gravado em `ingressos.qr_code` (`ING-<id>-<8 caracteres>`, único). A imagem é desenhada na hora, em SVG, e não é armazenada.
+- **E-mail:** envio real por SMTP quando configurado (veja "E-mail real com os QR Codes"); sem configuração é simulado no console. O status do último envio de cada pedido fica só em memória e zera ao reiniciar o servidor.
+- **Cartão:** os dados do cartão são apenas validados e nunca gravados.
+- **Limitações conhecidas:** as senhas ficam em texto puro no banco; os ingressos têm um participante cada, informado antes do pagamento; não há edição ou exclusão de eventos e lotes depois de cadastrados.
+
+## 📁 Estrutura do código
+
+    EventTix Codigo/
+    ├── objetos/    classes de domínio (Usuario, Cliente, Promotor, Evento, PedidoCompra, ...)
+    ├── daos/       acesso ao banco via JDBC (um DAO por entidade + RelatorioDao)
+    ├── db/         ConexaoMySQL, InicializadorBanco, DataBase Eventix.sql e o driver JDBC
+    ├── web/        apoio às telas (Autenticacao, CompraService, EmailService, Qr, Util)
+    ├── servidor/   ServidorEventTix: sobe o Tomcat embutido
+    ├── webapp/     telas: codigos/jsp, codigos/css, codigos/js
+    ├── recursos/   jars (Tomcat 10.1 em tomcat/; zxing e Jakarta Mail em libs/) 
+    └── testes/     testes em Java puro
 
 ---
 
@@ -115,7 +200,7 @@ Os testes ficam na pasta `EventTix Codigo/testes/`:
 
 ### O que NÃO foi validado ⚠️
 - Só foram testadas as duas listas (enums). As demais classes (Cliente, Evento, PedidoCompra, Ingresso etc.) **não** foram testadas neste bloco.
-- Não foi testada a integração com banco de dados, telas (JSP) nem o fluxo real de compra.
+- Este bloco não cobre banco de dados, telas (JSP) nem o fluxo de compra. O fluxo completo foi exercitado à parte, rodando o sistema (veja "Como rodar o projeto" e `testes/TesteSistemaEventTix.java`).
 - Os testes usam apenas Java puro. Não foi usado JUnit nem Maven, porque o repositório não os possui.
 - `TesteModalidadePagamentoDetalhado.java` foi conferido contra uma cópia do código do PR #13, mas só valerá de fato depois que o PR #13 estiver na `main`.
 - Foram feitas **duas verificações independentes** (veja "Resultado"). Nenhuma delas foi feita na máquina de cada integrante do grupo.
@@ -144,4 +229,4 @@ A verificação 2 (Colab) é uma conferência independente da verificação 1: o
 ### Como rodar (dentro da pasta `EventTix Codigo`)
 
     javac objetos/StatusPedido.java objetos/ModalidadePagamento.java testes/TesteEnums.java -d out
-    java -cp out TesteEnums
+    java -cp out testes.TesteEnums

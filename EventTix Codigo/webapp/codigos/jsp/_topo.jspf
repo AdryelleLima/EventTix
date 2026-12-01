@@ -1,0 +1,29 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="objetos.Usuario, web.Util" %>
+<% Usuario usuarioLogado = (Usuario) session.getAttribute("usuario"); %>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= Util.esc(request.getAttribute("titulo") != null ? request.getAttribute("titulo") : "EventTix") %> — EventTix</title>
+  <link rel="stylesheet" href="<%= request.getContextPath() %>/codigos/css/eventtix.css">
+</head>
+<body>
+<header class="topo">
+  <a class="logo" href="index.jsp">Event<span>Tix</span></a>
+  <nav class="menu">
+    <a href="index.jsp">Eventos</a>
+    <% if (usuarioLogado == null) { %>
+      <a href="login.jsp">Entrar</a>
+      <a class="botao" href="cadastro.jsp">Cadastrar-se</a>
+    <% } else { %>
+      <% if (usuarioLogado instanceof objetos.Cliente) { %><a href="meus-pedidos.jsp">Meus pedidos</a><% } %>
+      <% if (usuarioLogado instanceof objetos.Promotor) { %><a href="promotor.jsp">Meus eventos</a><a href="vendas.jsp">Vendas</a><a href="meu-cadastro.jsp">Meu cadastro</a><% } %>
+      <% if (usuarioLogado instanceof objetos.Administrador) { %><a href="relatorio.jsp">Relatório financeiro</a><% } %>
+      <span class="usuario"><%= Util.esc(usuarioLogado.getEmail()) %> (<%= Util.esc(usuarioLogado.getTipo().toLowerCase()) %>)</span>
+      <a href="logout.jsp">Sair</a>
+    <% } %>
+  </nav>
+</header>
+<main class="container">

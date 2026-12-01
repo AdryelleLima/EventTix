@@ -1,8 +1,11 @@
+package objetos;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ItemPedido {
+    private Long id;
     private int quantidade;
     private BigDecimal subtotal;
     private LoteIngresso loteIngresso;
@@ -17,6 +20,13 @@ public class ItemPedido {
     }
 
     // Getters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
     public int getQuantidade() {
         return quantidade;
     }
@@ -39,7 +49,7 @@ public class ItemPedido {
     }
 
     // Métodos comportamentais exigidos pelo diagrama
-    public BigDecimal calcularSubtotal() {
+    public final BigDecimal calcularSubtotal() {
         // Subtotal = preço base do lote x quantidade de ingressos do item
         this.subtotal = loteIngresso.getPrecoBase().multiply(BigDecimal.valueOf(quantidade));
         return this.subtotal;

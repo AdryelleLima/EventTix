@@ -1,12 +1,11 @@
 {
     "java.project.sourcePaths": [
-        "EventTix Codigo/objetos",
-        "EventTix Codigo/daos",
-        "EventTix Codigo/db",
-        "EventTix Codigo/regras"
+        "EventTix Codigo"
     ],
     "java.project.outputPath": "bin",
     "java.project.referencedLibraries": [
-        "EventTix Codigo/db/*.jar"
+        "EventTix Codigo/db/*.jar",
+        "EventTix Codigo/recursos/tomcat/*.jar",
+        "EventTix Codigo/recursos/libs/*.jar"
     ]
 }
